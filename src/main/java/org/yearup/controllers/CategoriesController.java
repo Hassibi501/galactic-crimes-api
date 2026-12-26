@@ -45,9 +45,10 @@ public class CategoriesController {
     @GetMapping("{categoryId}/products")
     @PreAuthorize("permitAll()")
     public List<Product> getProductsById(@PathVariable int categoryId) {
+        Category category = categoryService.getById(categoryId);
         List<Product> productList = productService.listByCategoryId(categoryId);
 
-        if (productList.isEmpty()) {
+        if (category == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
