@@ -30,7 +30,6 @@ public class CategoryService {
     public Category update(int categoryId, Category category) {
         Category existingCategory = categoryRepository.findById(categoryId).orElseThrow();
 
-        existingCategory.setCategoryId(category.getCategoryId());
         existingCategory.setName(category.getName());
         existingCategory.setDescription(category.getDescription());
 
