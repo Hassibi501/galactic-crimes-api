@@ -20,11 +20,12 @@ public class ProductService {
                 ? productRepository.findByCategoryId(categoryId)
                 : productRepository.findAll();
 
+        String cleanSubCategory = (subCategory == null || subCategory.isBlank()) ? null : subCategory.trim();
+
         return products.stream()
                 .filter(p -> minPrice == null || p.getPrice().compareTo(minPrice) >= 0)
                 .filter(p -> maxPrice == null || p.getPrice().compareTo(maxPrice) <= 0)
-                .filter(p -> subCategory == null || subCategory.equalsIgnoreCase(p.getSubCategory()))
-                .filter(Product::isFeatured)
+                .filter(p -> cleanSubCategory == null || cleanSubCategory.equalsIgnoreCase(p.getSubCategory()))
                 .toList();
     }
 
