@@ -10,6 +10,8 @@ import org.yearup.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -60,14 +62,12 @@ class ProductServiceTest {
         List<Product> result1 = productService.search(1, null, null, null);
         List<Product> result2 = productService.search(2, null, null, null);
 
-
         // Assert
         assertEquals(1, result1.size());
         assertEquals(1, result2.size());
 
         assertEquals(testProduct1, result1.get(0));
         assertEquals(testProduct2, result2.get(0));
-
 
         verify(mockProductRepository).findByCategoryId(1);
         verify(mockProductRepository).findByCategoryId(2);
@@ -190,7 +190,6 @@ class ProductServiceTest {
         assertTrue(resultNoMatch.isEmpty());
     }
 
-    // TEST #9: Repository returns an empty catalog
     @Test
     void search_emptyCatalog_returnsEmptyList() {
         // Arrange
@@ -201,5 +200,74 @@ class ProductServiceTest {
 
         // Assert
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void update_existingProduct_updatesAllEditableFieldsInPlaceAndPreservesId() {
+        // Arrange
+        Product testOriginalProduct = new Product(
+                1, "Old Name", new BigDecimal("25.00"), 1,
+                "Old description", "Black", 50, false, "old.jpg"
+        );
+        // Incoming payload with different values for all 8 editable fields (and a different ID
+        Product testUpdatedPayload = new Product(
+                999, "New Name", new BigDecimal("49.99"), 2,
+                "New description", "Blue", 100, true, "new.jpg"
+        );
+
+        // Return the same testOriginalProduct instance from save() so assertions only pass
+        when(mockProductRepository.findById(1)).thenReturn(Optional.of(testOriginalProduct));
+        when(mockProductRepository.save(testOriginalProduct)).thenReturn(testOriginalProduct);
+
+        // Act
+        Product result = productService.update(1, testUpdatedPayload);
+
+        // Assert
+        assertSame(testOriginalProduct, result);
+        assertEquals(1, result.getProductId());
+
+        assertEquals("New Name", result.getName());
+        assertEquals(new BigDecimal("49.99"), result.getPrice());
+        assertEquals(2, result.getCategoryId());
+        assertEquals("New description", result.getDescription());
+        assertEquals("Blue", result.getSubCategory());
+        assertEquals(100, result.getStock());
+        assertTrue(result.isFeatured());
+        assertEquals("new.jpg", result.getImageUrl());
+
+        verify(mockProductRepository).findById(1);
+        verify(mockProductRepository).save(testOriginalProduct);
+    }
+
+    @Test
+    void update_stockToZero_persistsZeroStock() {
+        // Arrange
+        Product testOriginalProduct = createTestProduct(1, new BigDecimal("25.00"), 1, "Black", false);
+        testOriginalProduct.setStock(50);
+
+        Product testUpdatedPayload = createTestProduct(1, new BigDecimal("25.00"), 1, "Black", false);
+        testUpdatedPayload.setStock(0);
+
+        when(mockProductRepository.findById(1)).thenReturn(Optional.of(testOriginalProduct));
+        when(mockProductRepository.save(testOriginalProduct)).thenReturn(testOriginalProduct);
+
+        // Act
+        Product result = productService.update(1, testUpdatedPayload);
+
+        // Assert
+        assertEquals(0, result.getStock());
+        verify(mockProductRepository).save(testOriginalProduct);
+    }
+
+    @Test
+    void update_nonExistentProductId_throwsNoSuchElementExceptionAndNeverSaves() {
+        // Arrange
+        Product testUpdatedPayload = createTestProduct(999, new BigDecimal("25.00"), 1, "Black", false);
+        when(mockProductRepository.findById(999)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(NoSuchElementException.class, () -> productService.update(999, testUpdatedPayload));
+        verify(mockProductRepository).findById(999);
+        verify(mockProductRepository, never()).save(any(Product.class));
     }
 }
