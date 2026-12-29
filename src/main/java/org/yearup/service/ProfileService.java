@@ -5,17 +5,36 @@ import org.yearup.models.Profile;
 import org.yearup.repository.ProfileRepository;
 
 @Service
-public class ProfileService
-{
+public class ProfileService {
     private final ProfileRepository profileRepository;
 
-    public ProfileService(ProfileRepository profileRepository)
-    {
+    public ProfileService(ProfileRepository profileRepository) {
         this.profileRepository = profileRepository;
     }
 
-    public Profile create(Profile profile)
-    {
+    public Profile getProfileByUserId(int userId) {
+        return profileRepository.findById(userId).orElse(null);
+    }
+
+    public Profile create(Profile profile) {
         return profileRepository.save(profile);
+    }
+
+    public Profile update(int userId, Profile profile) {
+        Profile existingProfile = profileRepository.findById(userId).orElse(null);
+
+        if (existingProfile == null) {
+            return null;
+        }
+
+        existingProfile.setFirstName(profile.getFirstName());
+        existingProfile.setLastName(profile.getLastName());
+        existingProfile.setPhone(profile.getPhone());
+        existingProfile.setEmail(profile.getEmail());
+        existingProfile.setAddress(profile.getAddress());
+        existingProfile.setCity(profile.getCity());
+        existingProfile.setState(profile.getState());
+        existingProfile.setZip(profile.getZip());
+        return profileRepository.save(existingProfile);
     }
 }
