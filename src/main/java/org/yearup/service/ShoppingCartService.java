@@ -21,7 +21,6 @@ public class ShoppingCartService {
     }
 
     public CartResponse getByUserId(int userId) {
-        // load the user's cart rows, look up each product, and build the CartResponse
         CartResponse cartResponse = new CartResponse();
         List<CartItem> cartItems = cartItemRepository.findByUserId(userId);
 
@@ -42,7 +41,7 @@ public class ShoppingCartService {
         return cartResponse;
     }
 
-    public CartResponse addProductToCart(int userId, int productId) {
+    public CartResponse create(int userId, int productId) {
         CartItem existingCartItem = cartItemRepository.findByUserIdAndProductId(userId, productId);
 
         if (existingCartItem == null) {
@@ -55,6 +54,19 @@ public class ShoppingCartService {
             existingCartItem.setQuantity(existingCartItem.getQuantity() + 1);
             cartItemRepository.save(existingCartItem);
         }
+
+        return getByUserId(userId);
+    }
+
+    public CartResponse update(int userId, int productId, int quantity) {
+        CartItem existingCartItem = cartItemRepository.findByUserIdAndProductId(userId, productId);
+
+        if (existingCartItem == null) {
+            return null;
+        }
+
+        existingCartItem.setQuantity(quantity);
+        cartItemRepository.save(existingCartItem);
 
         return getByUserId(userId);
     }

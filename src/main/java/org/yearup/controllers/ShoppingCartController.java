@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.yearup.dto.CartResponse;
+import org.yearup.dto.UpdateQuantityRequest;
 import org.yearup.models.Product;
 import org.yearup.models.User;
 import org.yearup.service.ProductService;
@@ -45,13 +46,25 @@ public class ShoppingCartController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
         }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(shoppingCartService.addProductToCart(userId, productId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(shoppingCartService.create(userId, productId));
     }
 
+    @PutMapping("/products/{productId}")
+    public CartResponse updateCartItemQuantity(@PathVariable int productId, Principal principal, @RequestBody UpdateQuantityRequest request) {
+        int userId = getUserId(principal);
 
-    // add a PUT method to update an existing product in the cart - the url should be
-    // https://localhost:8080/cart/products/15  (15 is the productId to be updated)
-    // the BODY should be an UpdateQuantityRequest - quantity is the only value that will be updated; return the CartResponse (200 OK)
+        if (request == null || request.quantity() < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid request");
+        }
+
+        CartResponse cartResponse = shoppingCartService.update(userId, productId, request.quantity());
+
+        if (cartResponse == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
+        }
+
+        return cartResponse;
+    }
 
 
     // add a DELETE method to clear all products from the current user's cart
