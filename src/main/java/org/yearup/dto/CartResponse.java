@@ -28,12 +28,9 @@ public class CartResponse {
     }
 
     public BigDecimal getTotal() {
-        BigDecimal total = items.values()
-                .stream()
+        return items.values().stream()
                 .map(CartLine::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return total;
     }
 
 }
