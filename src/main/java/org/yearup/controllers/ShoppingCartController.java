@@ -66,9 +66,11 @@ public class ShoppingCartController {
         return cartResponse;
     }
 
-
-    // add a DELETE method to clear all products from the current user's cart
-    // https://localhost:8080/cart  - return the (now empty) CartResponse so the front end can refresh it (200 OK)
+    @DeleteMapping("")
+    public CartResponse clearCart(Principal principal) {
+        int userId = getUserId(principal);
+        return shoppingCartService.delete(userId);
+    }
 
     private int getUserId(Principal principal) {
         String userName = principal.getName();
