@@ -1,9 +1,11 @@
 package org.yearup.controllers;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.yearup.dto.UpdateProfileRequest;
 import org.yearup.models.Profile;
 import org.yearup.models.User;
 import org.yearup.service.ProfileService;
@@ -37,10 +39,10 @@ public class ProfileController {
     }
 
     @PutMapping("")
-    public Profile updateProfile(Principal principal, @RequestBody Profile profile) {
+    public Profile updateProfile(Principal principal, @Valid @RequestBody UpdateProfileRequest updateProfileRequest) {
         int userId = getUserId(principal);
 
-        Profile updatedProfile = profileService.update(userId, profile);
+        Profile updatedProfile = profileService.update(userId, updateProfileRequest);
 
         if (updatedProfile == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
