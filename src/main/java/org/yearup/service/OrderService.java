@@ -1,5 +1,6 @@
 package org.yearup.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,11 +10,14 @@ import org.yearup.dto.CartResponse;
 import org.yearup.dto.OrderResponse;
 import org.yearup.models.Order;
 import org.yearup.models.OrderLineItem;
+import org.yearup.models.Product;
 import org.yearup.models.Profile;
 import org.yearup.repository.OrderLineItemRepository;
 import org.yearup.repository.OrderRepository;
+import org.yearup.repository.ProductRepository;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -23,19 +27,25 @@ import java.util.List;
 public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderLineItemRepository orderLineItemRepository;
+    private final ProductRepository productRepository;
     private final ShoppingCartService shoppingCartService;
     private final ProfileService profileService;
+    private final BigDecimal convenienceFeeRate;
 
     public OrderService(
             OrderRepository orderRepository,
             OrderLineItemRepository orderLineItemRepository,
+            ProductRepository productRepository,
             ShoppingCartService shoppingCartService,
-            ProfileService profileService
+            ProfileService profileService,
+            @Value("${store.convenience-fee-rate:0.00}") BigDecimal convenienceFeeRate
     ) {
         this.orderRepository = orderRepository;
         this.orderLineItemRepository = orderLineItemRepository;
+        this.productRepository = productRepository;
         this.shoppingCartService = shoppingCartService;
         this.profileService = profileService;
+        this.convenienceFeeRate = convenienceFeeRate;
     }
 
     @Transactional
@@ -52,19 +62,35 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found");
         }
 
+        for (CartLine cartLine : cartResponse.getItems().values()) {
+            Product product = cartLine.getProduct();
+
+            if (cartLine.getQuantity() > product.getStock()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Insufficient stock for " + product.getName());
+            }
+        }
+
         Order order = new Order();
+        BigDecimal shippingAmount = cartResponse.getTotal()
+                .multiply(convenienceFeeRate)
+                .setScale(2, RoundingMode.HALF_UP);
         order.setUserId(userId);
         order.setDate(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)); // matches MySQL DATETIME precision without nanoseconds
         order.setAddress(profile.getAddress());
         order.setCity(profile.getCity());
         order.setState(profile.getState());
         order.setZip(profile.getZip());
-        order.setShippingAmount(new BigDecimal("0.00"));
-
+        order.setShippingAmount(shippingAmount);
         Order savedOrder = orderRepository.save(order);
 
         List<OrderLineItem> orderLineItems = createOrderLineItems(cartResponse, savedOrder);
         List<OrderLineItem> savedOrderLineItems = orderLineItemRepository.saveAll(orderLineItems);
+
+        for (CartLine cartLine : cartResponse.getItems().values()) {
+            Product product = cartLine.getProduct();
+            product.setStock(product.getStock() - cartLine.getQuantity());
+            productRepository.save(product);
+        }
 
         shoppingCartService.delete(userId);
 
