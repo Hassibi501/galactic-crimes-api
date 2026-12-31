@@ -209,13 +209,13 @@ class ProductServiceTest {
                 1, "Old Name", new BigDecimal("25.00"), 1,
                 "Old description", "Black", 50, false, "old.jpg"
         );
-        // Incoming payload with different values for all 8 editable fields (and a different ID
+        // Incoming payload with different values for all 8 editable fields (and a different ID)
         Product testUpdatedPayload = new Product(
                 999, "New Name", new BigDecimal("49.99"), 2,
                 "New description", "Blue", 100, true, "new.jpg"
         );
 
-        // Return the same testOriginalProduct instance from save() so assertions only pass
+        // Return the same testOriginalProduct instance from save() so assertions only pass if update() changes it in place
         when(mockProductRepository.findById(1)).thenReturn(Optional.of(testOriginalProduct));
         when(mockProductRepository.save(testOriginalProduct)).thenReturn(testOriginalProduct);
 

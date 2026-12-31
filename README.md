@@ -27,29 +27,29 @@ An e-commerce REST API built with **Java 17**, **Spring Boot 4**, **Spring Secur
 * **Companion Storefront ([`galactic-crimes-client`](https://github.com/Hassibi501/galactic-crimes-client))** *(Optional)*
   * Static HTML/CSS/JS frontend adapted from the EasyShop starter client (via steered AI-assisted updates) to fix starter bugs, wire Checkout / Orders / Stock / Profile validation, and provide a dark `jabba` theme with a `?theme=easyshop` fallback to showcase the backend end-to-end.
 
-Full interactive endpoint docs are served at `http://localhost:8080/swagger-ui.html` (backed by [`openapi.yaml`](./src/main/resources/static/openapi.yaml)).
+Full interactive endpoint docs are served at `http://localhost:8080/swagger-ui.html` (backed by [`openapi.yaml`](./src/main/resources/static/openapi.yaml)). Diagrams: [Database Schema](./docs/database.md) | [Request Flow](./docs/request-flow.md).
 
 ---
 
-## Screenshots *(WIP)*
-
-> *WIP: Placeholders below are wired to `docs/images/` — drop captured PNGs into that folder using these filenames and remove this note before final merge.*
+## Screenshots
 
 ### Storefront (`jabba` Profile)
 
-| Catalog & Filters *(WIP)* | Checkout Receipt & 10% Fee *(WIP)* |
+| Home | Shopping Cart |
 | :---: | :---: |
-| <img src="./docs/images/storefront-catalog.png" alt="WIP - Galactic Crimes Catalog" width="420" /> | <img src="./docs/images/storefront-checkout-receipt.png" alt="WIP - Checkout Receipt" width="420" /> |
+| <img src="./docs/images/home.png" alt="Home page catalog" width="420" /> | <img src="./docs/images/shopping_cart.png" alt="Shopping cart before checkout" width="420" /> |
 
-| Order History & Detail *(WIP)* |
-| :---: |
-| <img src="./docs/images/storefront-orders.png" alt="WIP - Order History and Detail" width="420" /> |
-
-### API Verification (`default` Insomnia Suite, JUnit 5 & `jabba` Banner)
-
-| Starter Insomnia Suite *(WIP)* | JUnit 5 Tests & Startup Banner *(WIP)* |
+| Checkout | Orders |
 | :---: | :---: |
-| <img src="./docs/images/insomnia-verification.png" alt="WIP - Insomnia Verification" width="420" /> | <img src="./docs/images/junit-and-banner.png" alt="WIP - JUnit and Banner" width="420" /> |
+| <img src="./docs/images/shopping_cart_checkout.png" alt="Order confirmation after checkout" width="420" /> | <img src="./docs/images/store_front_orders.png" alt="Orders page" width="420" /> |
+
+### Backend
+
+| Insomnia Tests (`default` Profile) | Spring Boot Startup Banner (`jabba` Profile) |
+| :---: | :---: |
+| <img src="./docs/images/insomnia_tests.png" alt="Insomnia test run" width="420" /> | <img src="./docs/images/spring_boot_banner.png" alt="Galactic Crimes startup banner" width="420" /> |
+
+> **Note:** The Insomnia screenshot is a zoomed-out run of the provided Capstone 3 test collection. Red results are the collection's intentional negative cases, which are expected to fail.
 
 ---
 
@@ -101,7 +101,7 @@ Clone [`galactic-crimes-client`](https://github.com/Hassibi501/galactic-crimes-c
 
 ## Code Highlight
 
-From [`OrderService.java`](./src/main/java/org/yearup/service/OrderService.java#L112-L125) — owner-scoped order lookup preventing IDOR:
+From [`OrderService.java`](./src/main/java/org/yearup/service/OrderService.java#L114-L128) — owner-scoped order lookup preventing IDOR:
 
 ```java
 public OrderResponse getById(int userId, int orderId) {
