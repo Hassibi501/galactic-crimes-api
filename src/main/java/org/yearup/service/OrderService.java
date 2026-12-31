@@ -71,6 +71,33 @@ public class OrderService {
         return OrderResponse.from(savedOrder, savedOrderLineItems);
     }
 
+    public List<OrderResponse> getByUserId(int userId) {
+        List<Order> orders = orderRepository.findByUserId(userId);
+        List<OrderResponse> orderResponseList = new ArrayList<>();
+
+        for (Order order : orders) {
+            List<OrderLineItem> orderLineItemList = orderLineItemRepository.findByOrderId(order.getOrderId());
+            orderResponseList.add(OrderResponse.from(order, orderLineItemList));
+        }
+
+        return orderResponseList;
+    }
+
+    public OrderResponse getById(int userId, int orderId) {
+        Order order = orderRepository.findById(orderId).orElse(null);
+
+        if (order == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found");
+        }
+
+        if (order.getUserId() != userId) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have access to this order");
+        }
+
+        List<OrderLineItem> orderLineItemList = orderLineItemRepository.findByOrderId(order.getOrderId());
+        return OrderResponse.from(order, orderLineItemList);
+    }
+
     private static List<OrderLineItem> createOrderLineItems(CartResponse cartResponse, Order savedOrder) {
         List<OrderLineItem> orderLineItems = new ArrayList<>();
 
