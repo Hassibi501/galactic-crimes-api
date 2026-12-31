@@ -1,6 +1,7 @@
 package org.yearup.service;
 
 import org.springframework.stereotype.Service;
+import org.yearup.dto.UpdateProfileRequest;
 import org.yearup.models.Profile;
 import org.yearup.repository.ProfileRepository;
 
@@ -20,21 +21,21 @@ public class ProfileService {
         return profileRepository.save(profile);
     }
 
-    public Profile update(int userId, Profile profile) {
+    public Profile update(int userId, UpdateProfileRequest updateProfileRequest) {
         Profile existingProfile = profileRepository.findById(userId).orElse(null);
 
         if (existingProfile == null) {
             return null;
         }
 
-        existingProfile.setFirstName(profile.getFirstName());
-        existingProfile.setLastName(profile.getLastName());
-        existingProfile.setPhone(profile.getPhone());
-        existingProfile.setEmail(profile.getEmail());
-        existingProfile.setAddress(profile.getAddress());
-        existingProfile.setCity(profile.getCity());
-        existingProfile.setState(profile.getState());
-        existingProfile.setZip(profile.getZip());
+        existingProfile.setFirstName(updateProfileRequest.firstName());
+        existingProfile.setLastName(updateProfileRequest.lastName());
+        existingProfile.setPhone(updateProfileRequest.phone());
+        existingProfile.setEmail(updateProfileRequest.email());
+        existingProfile.setAddress(updateProfileRequest.address());
+        existingProfile.setCity(updateProfileRequest.city());
+        existingProfile.setState(updateProfileRequest.state());
+        existingProfile.setZip(updateProfileRequest.zip());
         return profileRepository.save(existingProfile);
     }
 }
