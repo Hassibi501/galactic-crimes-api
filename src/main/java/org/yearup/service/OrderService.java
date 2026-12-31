@@ -38,6 +38,7 @@ public class OrderService {
             ProductRepository productRepository,
             ShoppingCartService shoppingCartService,
             ProfileService profileService,
+            // 0.00 on default, 0.10 on jabba (set in the properties files)
             @Value("${store.convenience-fee-rate:0.00}") BigDecimal convenienceFeeRate
     ) {
         this.orderRepository = orderRepository;
@@ -62,6 +63,7 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Profile not found");
         }
 
+        // check every item first so nothing gets saved if one is short on stock
         for (CartLine cartLine : cartResponse.getItems().values()) {
             Product product = cartLine.getProduct();
 
@@ -112,6 +114,7 @@ public class OrderService {
     public OrderResponse getById(int userId, int orderId) {
         Order order = orderRepository.findById(orderId).orElse(null);
 
+        // 404 check has to come first or getUserId() throws a NPE
         if (order == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found");
         }
@@ -124,6 +127,7 @@ public class OrderService {
         return OrderResponse.from(order, orderLineItemList);
     }
 
+    // copy price at checkout so later price changes don't rewrite old orders
     private static List<OrderLineItem> createOrderLineItems(CartResponse cartResponse, Order savedOrder) {
         List<OrderLineItem> orderLineItems = new ArrayList<>();
 

@@ -72,6 +72,7 @@ public class ShoppingCartService {
         return getByUserId(userId);
     }
 
+    // deleteByUserId needs a transaction or Spring throws
     @Transactional
     public CartResponse delete(int userId) {
         cartItemRepository.deleteByUserId(userId);

@@ -16,6 +16,7 @@ public class ProductService {
     }
 
     public List<Product> search(Integer categoryId, BigDecimal minPrice, BigDecimal maxPrice, String subCategory) {
+        // no featured filter here, that was what hid products (bug 1)
         List<Product> products = categoryId != null
                 ? productRepository.findByCategoryId(categoryId)
                 : productRepository.findAll();
@@ -43,6 +44,7 @@ public class ProductService {
     }
 
     public Product update(int productId, Product product) {
+        // update the existing row so stock saves and no duplicate gets created (bug 2)
         Product existing = productRepository.findById(productId).orElseThrow();
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());

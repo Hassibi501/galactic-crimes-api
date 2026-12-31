@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(name = "order_line_items")
-
 public class OrderLineItem {
 
     @Id
